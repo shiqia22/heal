@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ 治愈盲盒机 | 给努力的你一点小安慰</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "微软雅黑", "PingFang SC", sans-serif;
+    transition: background 0.3s, color 0.3s;
+}
+
+body {
+    background: linear-gradient(135deg, #fdf2f8, #f5fafe);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #2d3748;
+    overflow-x: hidden;
+    position: relative;
+}
+
+body.dark {
+    background: #1a1a2e;
+    color: #e0e0e0;
+}
+
+.bg-image {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.12;
+    z-index: -1;
+}
+
+/* 黑夜模式按钮 */
+.dark-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid #eee;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 999;
+}
+body.dark .dark-toggle {
+    background: #2a2a3e;
+    color: #ffd700;
+}
+
+/* 情绪选择 */
+.mood-select {
+    background: rgba(255,255,255,0.9);
+    padding: 15px 20px;
+    border-radius: 30px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+body.dark .mood-select {
+    background: rgba(30,30,50,0.9);
+}
+
+.mood-btn {
+    padding: 8px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    background: #f8fafc;
+    color: #4a5568;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+}
+body.dark .mood-btn {
+    background: #252540;
+    border-color: #444;
+    color: #ccc;
+}
+
+.mood-btn.active {
+    background: #9f7aea !important;
+    color: #fff !important;
+    border-color: #9f7aea !important;
+}
+
+.mood-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* 标题 */
+.warm-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.main-title {
+    font-size: 28px;
+    color: #9f7aea;
+    margin-bottom: 10px;
+}
+
+.sub-title {
+    font-size: 16px;
+    color: #718096;
+    line-height: 1.5;
+    /* 新增：轮播过渡动画 */
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    opacity: 1;
+    transform: translateY(0);
+}
+/* 轮播动画样式 */
+.sub-title.fade {
+    opacity: 0;
+    transform: translateY(8px);
+}
+body.dark .sub-title {
+    color: #aaa;
+}
+
+/* 机器 */
+.lottery-machine {
+    width: 380px;
+    background: rgba(255,255,255,0.92);
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    padding: 30px 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    backdrop-filter: blur(6px);
+}
+body.dark .lottery-machine {
+    background: rgba(30,30,50,0.92);
+}
+
+/* 窗口 */
+.lottery-window {
+    width: 310px;
+    height: 230px;
+    background: linear-gradient(135deg, #fef7fb, #e8f4f8);
+    border: 2px solid #d8b4fe;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+}
+body.dark .lottery-window {
+    background: #24243d;
+    border-color: #7a5af5;
+}
+
+.window-content {
+    font-size: 19px;
+    line-height: 1.7;
+    z-index: 2;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+body.dark .window-content {
+    color: #e0e0e0;
+}
+
+.window-content.active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* 按钮 */
+.lottery-btn {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    border: none;
+    color: #fff;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(236,72,153,0.3);
+    transition: all 0.3s ease;
+    margin-bottom: 25px;
+    position: relative;
+}
+
+.lottery-btn::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.4);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.15); opacity: 0; }
+}
+
+.lottery-btn:disabled {
+    background: #cbd5e0;
+    color: #888;
+}
+body.dark .lottery-btn:disabled {
+    background: #444;
+}
+
+/* 收集 */
+.collection {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 320px;
+}
+
+.collection-item {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    opacity: 0.3;
+    transition: 0.2s;
+}
+body.dark .collection-item {
+    background: #2a2a3e;
+}
+
+.collection-item.unlocked {
+    opacity: 1;
+    background: #fdf2fa;
+    border: 1px solid #f472b6;
+    transform: rotate(6deg);
+}
+body.dark .collection-item.unlocked {
+    background: #3a2b5e;
+    border-color: #c084fc;
+}
+
+.tips {
+    font-size: 14px;
+    color: #718096;
+    text-align: center;
+    margin-top: 10px;
+    line-height: 1.4;
+}
+body.dark .tips {
+    color: #999;
+}
+
+.share-btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 10px;
+    background: #3b82f6;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+/* 粒子 */
+.particle-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: fall 1.6s ease-out forwards;
+    z-index: 10;
+}
+
+@keyframes fall {
+    0% { transform: translateY(-6px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(220px) rotate(720deg); opacity: 0; }
+}
+
+/* 音效控制 */
+.sound-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #888;
+}
+body.dark .sound-control {
+    color: #aaa;
+}
+
+.sound-toggle {
+    cursor: pointer;
+}
+
+/* 音量控制 */
+.volume-control {
+    width: 80px;
+    height: 4px;
+    background: #ddd;
+    border-radius: 2px;
+    cursor: pointer;
+}
+body.dark .volume-control {
+    background: #444;
+}
+
+.volume-bar {
+    height: 100%;
+    background: #9f7aea;
+    border-radius: 2px;
+    width: 70%;
+}
+</style>
+</head>
+
+<body>
+<img class="bg-image" src="https://picsum.photos/id/175/1920/1080" alt="bg">
+
+<button class="dark-toggle" id="darkToggle">🌙</button>
+
+<div class="mood-select">
+    <button class="mood-btn active" data-mood="tired">有点累 😩</button>
+    <button class="mood-btn" data-mood="sad">有点难过 😢</button>
+    <button class="mood-btn" data-mood="anxious">有点焦虑 😰</button>
+    <button class="mood-btn" data-mood="frustrated">有点挫败 😤</button>
+    <button class="mood-btn" data-mood="normal">平平无奇 😐</button>
+</div>
+
+<div class="warm-title">
+    <h1 class="main-title">✨ 治愈盲盒机 ✨</h1>
+    <p class="sub-title" id="mood-desc">累了就歇会儿，你已经很棒啦 💖</p>
+</div>
+
+<div class="lottery-machine">
+    <div class="particle-container" id="particleContainer"></div>
+    <div class="lottery-window">
+        <div class="window-content" id="prizeContent">点击下方按钮<br>抽取今日份安慰～</div>
+    </div>
+    <button class="lottery-btn" id="drawBtn">抽安慰 🎁</button>
+    <div class="collection" id="collection">
+        <div class="collection-item">💖</div>
+        <div class="collection-item">🍬</div>
+        <div class="collection-item">🌟</div>
+        <div class="collection-item">🌷</div>
+        <div class="collection-item">😘</div>
+        <div class="collection-item">🎈</div>
+        <div class="collection-item">🍰</div>
+        <div class="collection-item">🌈</div>
+        <div class="collection-item">✨</div>
+        <div class="collection-item">🌿</div>
+    </div>
+    <p class="tips">🌟 没有空奖，每一份都是专属温柔<br>💛 已收集 <span id="collectCount">0</span>/10 份安慰</p>
+    <button class="share-btn" id="shareBtn">复制暖心文案 🫂</button>
+    <div class="sound-control">
+        <div class="volume-control" id="volumeControl">
+            <div class="volume-bar" id="volumeBar"></div>
+        </div>
+        <div class="sound-toggle" id="soundToggle">🔊 抽奖音效：开启</div>
+    </div>
+</div>
+
+<script>
+// ===================== 文案：每个情绪 60 条，更温柔、更具宽慰感 =====================
+const moodPrizes = {
+    tired: [
+        "💖 累了就靠一靠，不用一直往前走呀",
+        "🍬 今天的你辛苦了，给自己一点甜吧",
+        "🌟 慢慢来没关系，我会一直陪着你",
+        "🌷 允许自己休息，这不是偷懒哦",
+        "😘 你的努力我都看在眼里，真的超棒",
+        "🎈 把烦恼放一放，先好好爱自己",
+        "🍰 吃点喜欢的东西，心情会软软的",
+        "🌈 好好睡一觉，醒来就会轻松很多",
+        "✨ 你不需要时刻都充满能量呀",
+        "🌿 疲惫的时候，就做个温柔的小孩吧",
+        "💖 慢一点也没关系，平安就很好啦",
+        "🍬 你坚持的样子，真的特别耀眼",
+        "🌟 休息是为了走更远的路，别自责呀",
+        "🌷 别对自己太苛刻，你已经很好了",
+        "😘 今天就做个轻松的小朋友吧",
+        "🎈 把不开心暂时打包，先歇会儿",
+        "🍰 你值得被好好照顾，包括你自己",
+        "🌈 疲惫会慢慢消散，温柔会一直都在",
+        "✨ 你已经超努力了，真的不用逼自己",
+        "🌿 不用追赶别人，你的节奏就很好",
+        "💖 今天的你，值得所有温柔与偏爱",
+        "🍬 累不是你的错，是生活太满啦",
+        "🌟 允许自己放空一会儿，没关系的",
+        "🌷 你不用事事都扛在肩上的呀",
+        "😘 歇够了再走，我会等你的",
+        "🎈 放松下来，好运才会悄悄靠近你",
+        "🍰 你真的很努力了，要好好夸夸自己",
+        "🌈 今天不勉强自己，开心最重要啦",
+        "✨ 疲惫是暂时的，你是闪闪发光的",
+        "🌿 好好爱自己，比什么都重要呀",
+        "💖 就算什么都没做，你也值得被爱",
+        "🍬 停下来不是放弃，是为了更好出发",
+        "🌟 你的感受比效率更重要哦",
+        "🌷 给自己一个拥抱吧，你真的很棒",
+        "😘 不用急着证明自己，我都懂的",
+        "🎈 累了就撒娇，我会接住你的所有情绪",
+        "🍰 生活慢慢来，美好会如期而至",
+        "🌈 你不需要完美，真实就很可爱",
+        "✨ 今天的疲惫，会换来明天的温柔",
+        "🌿 你值得被温柔以待，包括你自己",
+        "💖 不用假装坚强，脆弱也没关系",
+        "🍬 小小的休息，是为了大大的前进",
+        "🌟 你的存在本身，就很有意义呀",
+        "🌷 别忘记，你也是被人疼爱的小朋友",
+        "😘 累了就告诉我，我会一直陪着你",
+        "🎈 放慢脚步，看看身边的小美好吧",
+        "🍰 你已经做得够多了，该歇歇啦",
+        "🌈 温柔一点对自己，世界也会温柔对你",
+        "✨ 就算走得慢，也比原地不动好呀",
+        "🌿 你值得所有的美好与温柔",
+        "💖 今天的任务：好好休息，好好爱自己",
+        "🍬 不用和别人比，你有自己的节奏",
+        "🌟 疲惫的时候，就做回小孩子吧",
+        "🌷 你的努力，从来都不会白费的",
+        "😘 歇会儿吧，我在这里等你哦",
+        "🎈 生活有点难，但你超可爱的呀",
+        "🍰 给自己一点甜，治愈所有疲惫",
+        "🌈 你不是孤军奋战，我一直都在",
+        "✨ 慢慢来，一切都会好起来的",
+        "🌿 你值得被好好爱着，永远都值得"
+    ],
+    sad: [
+        "💖 难过就哭出来吧，我不会笑你的",
+        "🍬 坏情绪只是路过，不会一直停留的",
+        "🌟 你值得被好好爱着，真的真的",
+        "🌷 所有的委屈，都会被温柔化解的",
+        "😘 你已经很勇敢了，不用再坚强了",
+        "🎈 吃点甜的吧，给心里补补能量",
+        "🍰 乌云总会散开，光一定会照进来",
+        "🌈 你的感受，永远都那么重要",
+        "✨ 难过不是你的错，别责怪自己呀",
+        "🌿 你不用假装开心，我都能懂的",
+        "💖 温柔会一点点回到你身边的",
+        "🍬 今天不开心没关系，明天会好的",
+        "🌟 允许自己脆弱一会儿，没关系的",
+        "🌷 有人在偷偷心疼你，别难过啦",
+        "😘 难过是暂时的，你是永远的宝贝",
+        "🎈 给自己一个大大的拥抱好不好",
+        "🍰 一切都会慢慢好起来的，相信我",
+        "🌈 你很珍贵，千万不要忘记呀",
+        "✨ 世界会悄悄补偿你的温柔与善良",
+        "🌿 难过的时候，记得我一直在哦",
+        "💖 你不需要一直坚强，我会保护你",
+        "🍬 所有不开心，都会慢慢消失的",
+        "🌟 你值得被稳稳地爱着，不慌不忙",
+        "🌷 别把情绪都藏在心里，会憋坏的",
+        "😘 你的心很软，要好好保护它呀",
+        "🎈 今天的难过，会变成明天的温柔",
+        "🍰 你值得被理解，被拥抱，被偏爱",
+        "🌈 慢慢来，情绪会一点点好起来的",
+        "✨ 你超可爱的，怎么能不开心呢",
+        "🌿 就算全世界都不懂你，我也懂",
+        "💖 想哭就哭吧，我会递纸巾给你",
+        "🍬 你的眼泪不是软弱，是温柔呀",
+        "🌟 难过的时候，就做个小小朋友吧",
+        "🌷 我会陪着你，直到你开心起来",
+        "😘 别为难自己，开心最重要啦",
+        "🎈 小小的难过，会被大大的爱治愈",
+        "🍰 你值得所有的美好，别忘记呀",
+        "🌈 温柔一点对自己，好不好呀",
+        "✨ 就算不开心，你也是最棒的呀",
+        "🌿 难过只是暂时的，快乐才是永恒的",
+        "💖 我会一直陪着你，直到乌云散去",
+        "🍬 你的感受，比任何道理都重要",
+        "🌟 不用强迫自己开心，慢慢来就好",
+        "🌷 你不是一个人，我会一直都在",
+        "😘 抱抱你，所有的不开心都会过去",
+        "🎈 给你一颗糖，把难过都换掉好不好",
+        "🍰 你那么好，怎么能不开心呢",
+        "🌈 就算全世界都对你不好，我也对你好",
+        "✨ 难过的时候，记得抬头看看星星",
+        "🌿 你的温柔，值得被温柔以待",
+        "💖 不用假装没事，我会心疼的",
+        "🍬 小小的情绪，也值得被认真对待",
+        "🌟 你值得被偏爱，被小心翼翼地呵护",
+        "🌷 别把自己封闭起来，我想靠近你",
+        "😘 不管怎么样，我都喜欢你呀",
+        "🎈 难过的时候，就和我说说吧",
+        "🍰 你值得拥有所有的甜与温柔",
+        "🌈 就算生活有点苦，我也会给你加糖",
+        "✨ 你的开心，比什么都重要",
+        "🌿 我会一直陪着你，直到你笑起来"
+    ],
+    anxious: [
+        "💖 焦虑很正常呀，不代表你不行的",
+        "🍬 一件一件来，不用一次都做完的",
+        "🌟 你担心的事情，都会慢慢变好的",
+        "🌷 放轻松，你比想象中要强大得多",
+        "😘 慢慢来，时间会给出最好的答案",
+        "🎈 不用急，一切都有它的节奏呀",
+        "🍰 深呼吸，你已经做得超棒了",
+        "🌈 未来不会像你想的那么糟糕的",
+        "✨ 焦虑是因为你在乎，不是因为你差",
+        "🌿 你有能力面对所有的未知与不确定",
+        "💖 别想太远啦，先好好过好今天",
+        "🍬 放松一点，生活不会为难你的",
+        "🌟 你已经在变得越来越好啦",
+        "🌷 焦虑会过去的，平静会回来的",
+        "😘 你不需要立刻解决所有问题",
+        "🎈 一步一步走，就已经很稳啦",
+        "🍰 今天先照顾好情绪，其他都不重要",
+        "🌈 你值得安心，值得踏踏实实的",
+        "✨ 一切都在慢慢变好，相信我",
+        "🌿 你比焦虑要强大得多呀",
+        "💖 允许自己有不确定的时候，没关系",
+        "🍬 不用逼自己立刻变好，慢慢来",
+        "🌟 焦虑只是情绪，不是事情的真相",
+        "🌷 你已经做得很好了，真的很棒",
+        "😘 放轻松，你现在很安全的",
+        "🎈 慢慢来，一切都会顺起来的",
+        "🍰 心安静下来，答案就会出现的",
+        "🌈 不用和别人比，你真的很好呀",
+        "✨ 今天的你，已经足够好了",
+        "🌿 安心一点，生活会温柔对待你的",
+        "💖 就算有点焦虑，你也是最棒的",
+        "🍬 小小的焦虑，是因为你想变更好",
+        "🌟 不用追求完美，尽力就很好啦",
+        "🌷 给自己一点时间，别着急呀",
+        "😘 我会陪着你，直到焦虑慢慢散去",
+        "🎈 深呼吸，你可以的，我相信你",
+        "🍰 就算做得慢一点，也没关系的",
+        "🌈 你的努力，从来都不会白费的",
+        "✨ 焦虑的时候，就停下来抱抱自己",
+        "🌿 你值得被温柔对待，包括你自己",
+        "💖 不用急着证明什么，我都看得到",
+        "🍬 就算有点乱，也没关系的呀",
+        "🌟 你已经很努力了，该歇歇啦",
+        "🌷 焦虑只是暂时的，你是永恒的",
+        "😘 放轻松，我会一直陪着你的",
+        "🎈 小小的进步，也是超棒的呀",
+        "🍰 你不需要立刻有答案，慢慢来",
+        "🌈 就算走得慢，也比原地不动好",
+        "✨ 你的存在，本身就很有意义",
+        "🌿 别为难自己，开心最重要啦",
+        "💖 焦虑的时候，就和我说说吧",
+        "🍬 你比自己想象中要优秀得多",
+        "🌟 不用害怕未知，我会陪着你",
+        "🌷 给自己一点耐心，你会越来越好",
+        "😘 就算有点焦虑，也不影响你发光",
+        "🎈 慢慢来，一切都会如期而至",
+        "🍰 你的温柔，会化解所有焦虑",
+        "🌈 放轻松，生活其实很温柔的",
+        "✨ 你值得所有的美好与安心",
+        "🌿 我会一直陪着你，直到你不焦虑"
+    ],
+    frustrated: [
+        "💖 一次不顺，真的不代表你不行呀",
+        "🍬 失败只是暂时的，不是永远的",
+        "🌟 弯路也是路，不是白白走的",
+        "🌷 你已经超勇敢了，真的很棒",
+        "😘 允许自己不完美，没关系的",
+        "🎈 今天的挫折，是明天的垫脚石",
+        "🍰 歇一歇，再重新出发就好啦",
+        "🌈 你值得更好的结果，相信我",
+        "✨ 别否定自己的全部，你超棒的",
+        "🌿 坚持下去，惊喜就在后面等你",
+        "💖 挫败只是成长的一部分呀",
+        "🍬 你已经比昨天的自己更强了",
+        "🌟 不用和别人比，你有自己的好",
+        "🌷 慢慢来，总会有光照进来的",
+        "😘 这次不行，下次一定可以的",
+        "🎈 你值得被肯定，被好好夸奖",
+        "🍰 给自己一点时间和耐心好不好",
+        "🌈 所有的努力，都不会白白浪费",
+        "✨ 你超棒的，只是暂时没看见",
+        "🌿 好运正在赶来的路上啦",
+        "💖 跌倒了就歇会儿，再起来就好",
+        "🍬 结果晚一点来，也没关系的",
+        "🌟 每一次尝试，都超有意义的",
+        "🌷 你不需要立刻成功，慢慢来",
+        "😘 别因为一次失败否定全部呀",
+        "🎈 生活在悄悄给你攒好运呢",
+        "🍰 你认真努力的样子，超耀眼的",
+        "🌈 慢慢来，你会越来越强大的",
+        "✨ 所有遗憾，都是惊喜的铺垫",
+        "🌿 你值得所有美好的结果呀",
+        "💖 就算失败了，你也是最棒的",
+        "🍬 小小的挫败，是为了更大的成功",
+        "🌟 不用苛责自己，你已经很好了",
+        "🌷 给自己一点鼓励，你超棒的",
+        "😘 我会陪着你，直到你重新站起来",
+        "🎈 就算走得慢，也比原地不动好",
+        "🍰 你的努力，从来都不会白费",
+        "🌈 挫败只是暂时的，你是永恒的",
+        "✨ 别放弃，我一直都相信你",
+        "🌿 你值得被温柔对待，包括你自己",
+        "💖 就算有点挫败，也不影响你发光",
+        "🍬 小小的挫折，是成长的礼物",
+        "🌟 你已经很努力了，该歇歇啦",
+        "🌷 不用急着证明什么，我都懂的",
+        "😘 抱抱你，所有的不开心都会过去",
+        "🎈 慢慢来，一切都会好起来的",
+        "🍰 你的坚持，一定会有回报的",
+        "🌈 就算暂时没成功，也没关系的",
+        "✨ 你比自己想象中要强大得多",
+        "🌿 别为难自己，开心最重要啦",
+        "💖 挫败的时候，就和我说说吧",
+        "🍬 你值得被偏爱，被好好呵护",
+        "🌟 不用害怕失败，我会陪着你",
+        "🌷 给自己一点时间，别着急呀",
+        "😘 就算失败了，我也喜欢你",
+        "🎈 小小的进步，也是超棒的呀",
+        "🍰 你不需要完美，真实就很好",
+        "🌈 你的温柔，会化解所有挫败",
+        "✨ 放轻松，我会一直陪着你的",
+        "🌿 你值得所有的美好与温柔"
+    ],
+    normal: [
+        "💖 平凡的日子里，藏着小小的温柔",
+        "🍬 认真生活的你，超厉害的呀",
+        "🌟 你值得所有的小美好与小幸运",
+        "🌷 今天的你，也在闪闪发光呢",
+        "😘 平安开心，就是最大的幸福啦",
+        "🎈 生活慢慢走，美好自然会来的",
+        "🍰 小小的快乐，也值得好好珍惜",
+        "🌈 你超可爱的，也超值得被爱",
+        "✨ 今天也要好好爱自己呀",
+        "🌿 生活温柔，万事都顺心如意",
+        "💖 简单的幸福，才是最长久的",
+        "🍬 你认真生活的样子，真的很美",
+        "🌟 今天也是被爱着的一天呀",
+        "🌷 保持温柔，万事都会可期的",
+        "😘 生活很甜，你也很甜呀",
+        "🎈 小确幸正在悄悄靠近你呢",
+        "🍰 好好吃饭，好好生活，好好爱自己",
+        "🌈 一切都在慢慢变好，相信我",
+        "✨ 你值得世间所有的温柔与美好",
+        "🌿 好运就藏在日常的小美好里",
+        "💖 平凡的日子，也值得用心对待",
+        "🍬 你不用很厉害，开心就很好啦",
+        "🌟 今天的风，也在温柔地对你呀",
+        "🌷 生活在慢慢奖励认真的你",
+        "😘 你值得被世界温柔以待",
+        "🎈 每天都有小小的美好在等你",
+        "🍰 保持开心，万事都会顺利的",
+        "🌈 温柔和好运都在奔向你呀",
+        "✨ 好好生活，慢慢相遇美好",
+        "🌿 你本身，就是一份珍贵的礼物",
+        "💖 就算平凡，你也是独一无二的",
+        "🍬 小小的日常，也藏着大大的幸福",
+        "🌟 你认真的样子，真的超可爱",
+        "🌷 今天也要给自己一点甜呀",
+        "😘 生活有点甜，你也有点甜",
+        "🎈 慢慢来，生活不会辜负你的",
+        "🍰 你值得被好好爱着，永远都值得",
+        "🌈 就算平凡，也超棒的呀",
+        "✨ 你的存在，本身就很有意义",
+        "🌿 温柔一点对自己，好不好呀",
+        "💖 今天的小美好，你发现了吗",
+        "🍬 不用追求惊艳，温暖就很好",
+        "🌟 你笑起来的样子，超治愈的",
+        "🌷 小小的幸福，也值得被庆祝",
+        "😘 我会一直陪着你，感受小美好",
+        "🎈 生活慢慢走，我们慢慢爱",
+        "🍰 你值得所有的甜与温柔",
+        "🌈 就算平凡，也没关系的呀",
+        "✨ 你的温柔，会被世界温柔以待",
+        "🌿 好好享受当下，就是最好的",
+        "💖 平凡的日子，也值得被温柔对待",
+        "🍬 你不用很完美，真实就很可爱",
+        "🌟 今天的你，也超棒的呀",
+        "🌷 保持初心，万事都会如意的",
+        "😘 就算什么都没做，你也值得被爱",
+        "🎈 小小的进步，也是超棒的呀",
+        "🍰 生活有点甜，因为有你呀",
+        "🌈 你值得被偏爱，被小心翼翼呵护",
+        "✨ 慢慢走，沿途都是风景",
+        "🌿 你的温柔，是生活最好的解药"
+    ]
+};
+
+// ===================== 新增：每个情绪副标题20条 + 自动轮播配置 =====================
+const moodSubtitles = {
+    tired: [
+        "累了就歇会儿，你已经很棒啦 💖",
+        "慢慢来，我会一直陪着你呀 💛",
+        "今天的疲惫，都会被温柔化解 ✨",
+        "不用硬撑，脆弱也没关系的 💝",
+        "歇够了再走，我在原地等你 🫂",
+        "你的努力，从来都不会白费 💪",
+        "给自己一点甜，治愈所有疲惫 🍬",
+        "慢一点没关系，平安就很好 ✨",
+        "就算什么都没做，你也值得被爱 💖",
+        "疲惫的时候，就做回小孩子吧 🍼",
+        "好好休息，是为了走更远的路 🛣️",
+        "你不需要时刻都充满能量呀 ⚡",
+        "累了就撒娇，我会接住你的 😘",
+        "生活有点难，但你超可爱的呀 😊",
+        "温柔一点对自己，好不好呀 💝",
+        "你的坚持，真的特别耀眼 🌟",
+        "今天的任务：好好休息好好爱自己 💛",
+        "不用追赶别人，你的节奏就很好 🚶",
+        "我懂你的累，也心疼你的坚持 🫂",
+        "疲惫是暂时的，你是永恒的 ✨"
+    ],
+    sad: [
+        "难过只是暂时的，我陪着你 💖",
+        "想哭就哭吧，我不会笑你的 🥹",
+        "所有委屈，都会被温柔化解 💝",
+        "你值得被好好爱着，真的真的 💛",
+        "就算全世界不懂你，我也懂 🫂",
+        "难过的时候，记得抬头看星星 ✨",
+        "给你一颗糖，换掉所有难过 🍬",
+        "你的眼泪不是软弱，是温柔呀 💧",
+        "抱抱你，所有不开心都会过去 🫂",
+        "不用假装开心，我都能懂的 😘",
+        "你超可爱的，怎么能不开心呢 😊",
+        "小小的难过，会被大大的爱治愈 💖",
+        "就算生活有点苦，我也给你加糖 🍬",
+        "你的感受，比任何道理都重要 💝",
+        "我会陪着你，直到你笑起来 😊",
+        "别为难自己，开心最重要啦 ✨",
+        "你值得被理解被拥抱被偏爱 🫂",
+        "难过是暂时的，快乐才是永恒的 🌈",
+        "不管怎么样，我都喜欢你呀 💖",
+        "世界会悄悄补偿你的温柔 ✨"
+    ],
+    anxious: [
+        "不用焦虑，一切都会好起来 💖",
+        "一件一件来，不用一次做完 📝",
+        "你担心的事，都会慢慢变好 ✨",
+        "放轻松，你比想象中更强大 💪",
+        "慢慢来，时间会给答案 ⏳",
+        "深呼吸，你已经做得超棒了 🧘",
+        "焦虑只是情绪，不是真相 💝",
+        "不用急着证明什么，我都懂 🫂",
+        "一步一步走，就已经很稳了 🚶",
+        "你比焦虑要强大得多呀 💪",
+        "今天先照顾好情绪，其他都不重要 💛",
+        "不用和别人比，你真的很好 ✨",
+        "就算有点焦虑，你也是最棒的 💖",
+        "小小的焦虑，是因为你想变更好 🌟",
+        "我会陪着你，直到焦虑散去 🫂",
+        "心安静下来，答案就会出现 💝",
+        "你值得安心，值得踏踏实实 ✨",
+        "不用害怕未知，我会陪着你 🛡️",
+        "你的温柔，会化解所有焦虑 💖",
+        "放轻松，生活其实很温柔的 ☁"
+    ],
+    frustrated: [
+        "挫败不可怕，你超勇敢的 💖",
+        "一次不顺，不代表你不行呀 💪",
+        "弯路也是路，不是白白走的 🛣️",
+        "允许自己不完美，没关系的 💝",
+        "歇一歇，再重新出发就好 ✨",
+        "别否定自己，你超棒的呀 💖",
+        "好运正在赶来的路上啦 🚀",
+        "跌倒了歇会儿，再起来就好 🫂",
+        "结果晚一点来，也没关系的 ⏳",
+        "每一次尝试，都超有意义的 🌟",
+        "生活在悄悄给你攒好运呢 🍀",
+        "你认真的样子，超耀眼的 ✨",
+        "所有遗憾，都是惊喜的铺垫 💝",
+        "就算失败了，你也是最棒的 💖",
+        "小小的挫败，是成长的礼物 🎁",
+        "我会陪着你，直到你站起来 🫂",
+        "你的努力，从来都不会白费 💪",
+        "别放弃，我一直都相信你 💝",
+        "温柔一点对自己，好不好呀 😘",
+        "你值得所有美好的结果 ✨"
+    ],
+    normal: [
+        "平凡的日子，也值得温柔对待 💖",
+        "认真生活的你，超厉害的呀 💪",
+        "你值得所有的小美好与小幸运 🍀",
+        "今天的你，也在闪闪发光 ✨",
+        "平安开心，就是最大的幸福 💛",
+        "生活慢慢走，美好自然会来 🚶",
+        "小小的快乐，也值得珍惜 🍬",
+        "你超可爱的，也超值得被爱 😘",
+        "今天也要好好爱自己呀 💖",
+        "生活温柔，万事都顺心如意 🌈",
+        "简单的幸福，才是最长久的 💝",
+        "你认真生活的样子，真的很美 💖",
+        "今天也是被爱着的一天呀 🫂",
+        "保持温柔，万事都会可期 ✨",
+        "生活很甜，你也很甜呀 🍬",
+        "小确幸正在悄悄靠近你呢 🌟",
+        "好好吃饭好好生活好好爱自己 🍚",
+        "一切都在慢慢变好，相信我 💛",
+        "你本身，就是一份珍贵的礼物 🎁",
+        "慢慢走，沿途都是风景呀 🌈"
+    ]
+};
+
+// 轮播控制变量
+let currentMood = "tired";
+let subtitleIndex = 0;
+let subtitleTimer = null;
+const carouselInterval = 3000; // 轮播间隔3秒
+
+// ===================== 音频系统（完全不变） =====================
+const bgMusic = new Audio("sound.mp3");
+const drawSound = new Audio("cj.mp3");
+
+bgMusic.loop = true;
+bgMusic.volume = 0.7;
+drawSound.volume = 0.7;
+
+let soundEnabled = true;
+let hasPlayed = false;
+
+// 监听页面任意点击，触发背景音乐播放（无按钮，用户无感）
+document.addEventListener('click', async () => {
+    if (hasPlayed) return;
+    hasPlayed = true;
+    try {
+        await bgMusic.play();
+    } catch (err) {
+        console.log("音频授权:", err);
+    }
+}, { once: true });
+
+// 抽奖音效开关
+const soundToggle = document.getElementById("soundToggle");
+soundToggle.onclick = () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = soundEnabled ? "🔊 抽奖音效：开启" : "🔇 抽奖音效：关闭";
+};
+
+// 音量控制
+const volumeControl = document.getElementById("volumeControl");
+const volumeBar = document.getElementById("volumeBar");
+volumeControl.onclick = (e) => {
+    const rect = volumeControl.getBoundingClientRect();
+    const volume = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    bgMusic.volume = volume;
+    drawSound.volume = volume;
+    volumeBar.style.width = `${volume * 100}%`;
+};
+
+// 播放抽奖音效
+function playDrawSound() {
+    if (!soundEnabled) return;
+    const soundClone = drawSound.cloneNode();
+    soundClone.volume = bgMusic.volume;
+    soundClone.play().catch(err => console.log("音效:", err));
+}
+
+// ===================== 粒子效果（完全不变） =====================
+function createParticles() {
+    const container = document.getElementById("particleContainer");
+    container.innerHTML = "";
+    const colors = ["#ec4899", "#8b5cf6", "#d946ef", "#3b82f6", "#a78bfa"];
+    for (let i = 0; i < 36; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const size = Math.random() * 9 + 5;
+        p.style.width = p.style.height = size + "px";
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.left = Math.random() * 100 + "%";
+        p.style.top = Math.random() * 100 + "%";
+        p.style.animationDelay = Math.random() * 0.5 + "s";
+        container.appendChild(p);
+    }
+}
+
+// ===================== 黑夜模式（完全不变） =====================
+const darkToggle = document.getElementById("darkToggle");
+darkToggle.onclick = () => {
+    document.body.classList.toggle("dark");
+    darkToggle.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+};
+
+// ===================== 情绪选择（新增副标题切换逻辑） =====================
+const moodBtns = document.querySelectorAll(".mood-btn");
+const moodDesc = document.getElementById("mood-desc");
+
+// 记录每个情绪已抽取的文案索引，避免重复
+const drawnIndexes = {
+    tired: new Set(),
+    sad: new Set(),
+    anxious: new Set(),
+    frustrated: new Set(),
+    normal: new Set()
+};
+
+// 副标题轮播函数
+function startSubtitleCarousel() {
+    // 清除原有定时器
+    if (subtitleTimer) clearInterval(subtitleTimer);
+    
+    // 重置当前情绪的副标题索引
+    subtitleIndex = 0;
+    
+    // 启动轮播
+    subtitleTimer = setInterval(() => {
+        // 添加淡出动画
+        moodDesc.classList.add('fade');
+        
+        // 动画结束后切换文本
+        setTimeout(() => {
+            // 切换到下一条副标题
+            subtitleIndex = (subtitleIndex + 1) % moodSubtitles[currentMood].length;
+            moodDesc.textContent = moodSubtitles[currentMood][subtitleIndex];
+            
+            // 移除淡出动画，添加淡入
+            moodDesc.classList.remove('fade');
+        }, 800); // 与CSS过渡时间一致
+    }, carouselInterval);
+}
+
+moodBtns.forEach(btn => {
+    btn.onclick = () => {
+        moodBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMood = btn.dataset.mood;
+        
+        // 立即切换到当前情绪的第一条副标题
+        moodDesc.textContent = moodSubtitles[currentMood][0];
+        // 重启轮播
+        startSubtitleCarousel();
+    };
+});
+
+// ===================== 收集系统（完全不变） =====================
+const collectionItems = document.querySelectorAll(".collection-item");
+const collectCount = document.getElementById("collectCount");
+let collected = new Set();
+
+function unlock(prize) {
+    const emoji = prize[0];
+    collectionItems.forEach((item, i) => {
+        if (item.textContent === emoji && !collected.has(i)) {
+            collected.add(i);
+            item.classList.add("unlocked");
+            collectCount.textContent = collected.size;
+        }
+    });
+}
+
+// ===================== 抽奖逻辑（完全不变） =====================
+const drawBtn = document.getElementById("drawBtn");
+const prizeContent = document.getElementById("prizeContent");
+
+// 获取未抽取的随机索引
+function getRandomUnusedIndex(mood) {
+    const list = moodPrizes[mood];
+    const unusedIndexes = [];
+    
+    // 收集所有未抽取的索引
+    for (let i = 0; i < list.length; i++) {
+        if (!drawnIndexes[mood].has(i)) {
+            unusedIndexes.push(i);
+        }
+    }
+    
+    // 如果所有文案都抽过了，重置已抽取记录
+    if (unusedIndexes.length === 0) {
+        drawnIndexes[mood].clear();
+        return Math.floor(Math.random() * list.length);
+    }
+    
+    // 随机选择一个未抽取的索引
+    const randomIndex = unusedIndexes[Math.floor(Math.random() * unusedIndexes.length)];
+    drawnIndexes[mood].add(randomIndex); // 标记为已抽取
+    return randomIndex;
+}
+
+drawBtn.onclick = () => {
+    drawBtn.disabled = true;
+    drawBtn.textContent = "抽取中...";
+    prizeContent.classList.remove("active");
+    
+    playDrawSound();
+
+    const list = moodPrizes[currentMood];
+    let tempIndex = 0;
+    const interval = setInterval(() => {
+        // 滚动时随机显示，不记录为已抽取
+        tempIndex = Math.floor(Math.random() * list.length);
+        prizeContent.textContent = list[tempIndex];
+    }, 100);
+
+    setTimeout(() => {
+        clearInterval(interval);
+        // 获取未抽取的随机索引
+        const resultIndex = getRandomUnusedIndex(currentMood);
+        const result = list[resultIndex];
+        
+        prizeContent.textContent = result;
+        prizeContent.classList.add("active");
+        createParticles();
+        unlock(result);
+        drawBtn.disabled = false;
+        drawBtn.textContent = "再抽一次 🎁";
+    }, 2000);
+};
+
+// ===================== 复制文案（完全不变） =====================
+document.getElementById("shareBtn").onclick = () => {
+    const text = prizeContent.textContent + "\n—— 来自治愈盲盒机 ✨";
+    navigator.clipboard.writeText(text).then(() => {
+        alert("已复制暖心文案，快去分享吧～");
+    });
+};
+
+// ===================== 初始化（新增启动副标题轮播） =====================
+window.onload = () => {
+    prizeContent.classList.add("active");
+    bgMusic.load();
+    drawSound.load();
+    // 初始化启动副标题轮播
+    startSubtitleCarousel();
+};
+</script>
+</body>
+</html>
